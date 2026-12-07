@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './App.css'
+import AmbientBackground from './AmbientBackground.jsx'
 import PortfolioAssistant from './PortfolioAssistant.jsx'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const NAV_LINKS = [
   { label: 'About', href: '#about' },
@@ -210,6 +215,7 @@ const ABOUT_DETAILS = [
 ]
 
 function App() {
+  const pageRef = useRef(null)
   const heroRef = useRef(null)
   const aboutRef = useRef(null)
   const skillsRef = useRef(null)
@@ -261,6 +267,324 @@ function App() {
     return () => observer.disconnect()
   }, [])
 
+  // GSAP ScrollTrigger parallax & progressive section reveals
+  useEffect(() => {
+    const mm = gsap.matchMedia()
+
+    mm.add(
+      {
+        isDesktop: '(min-width: 769px)',
+        isMobile: '(max-width: 768px)',
+        reduceMotion: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduceMotion } = context.conditions
+        if (reduceMotion) return
+
+        // Desktop-only multi-layer scroll parallax
+        if (isDesktop) {
+          gsap.to('.hero-grid', {
+            y: 65,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          })
+
+          gsap.to('.hero-glow-mint', {
+            y: -75,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          })
+
+          gsap.to('.hero-glow-chrome', {
+            y: 55,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          })
+
+          gsap.to('.hero-visual', {
+            y: 48,
+            scale: 0.96,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          })
+
+          gsap.to('.hero-content', {
+            y: -26,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.hero',
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
+          })
+
+          // About section parallax
+          gsap.to('.about-depth-glow', {
+            y: -45,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.about-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.about-visual', {
+            y: -22,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.about-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.about-chrome-ring', {
+            y: -34,
+            rotation: 28,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.about-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.about-chrome-dot', {
+            y: 26,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.about-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          // Skills section parallax
+          gsap.to('.skills-depth-glow', {
+            y: 40,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.skills-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.constellation-glow', {
+            y: -28,
+            scale: 1.12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.skills-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.skills-constellation', {
+            y: -14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.skills-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          // Projects section parallax
+          gsap.to('.projects-depth-glow', {
+            y: -40,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.projects-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.projects-grid', {
+            y: -14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.projects-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          // Contact section parallax
+          gsap.to('.contact-depth-glow', {
+            y: -40,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.contact-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+
+          gsap.to('.signal-graphic', {
+            y: -18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.contact-section',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+            },
+          })
+        }
+
+        // Progressive ScrollTrigger reveals
+        gsap.from('.about-content > *', {
+          y: 20,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.about-content',
+            start: 'top 82%',
+            once: true,
+          },
+        })
+
+        gsap.from('.skills-header > *', {
+          y: 18,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.skills-header',
+            start: 'top 84%',
+            once: true,
+          },
+        })
+
+        gsap.from('.skill-node', {
+          scale: 0.9,
+          y: 12,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.skills-constellation',
+            start: 'top 84%',
+            once: true,
+          },
+        })
+
+        gsap.from('.skill-inspector', {
+          y: 22,
+          opacity: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.skill-inspector',
+            start: 'top 86%',
+            once: true,
+          },
+        })
+
+        gsap.from('.projects-header > *', {
+          y: 18,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.projects-header',
+            start: 'top 84%',
+            once: true,
+          },
+        })
+
+        gsap.from('.project-card', {
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.projects-grid',
+            start: 'top 84%',
+            once: true,
+          },
+        })
+
+        gsap.from('.contact-info > *', {
+          y: 20,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.09,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.contact-info',
+            start: 'top 84%',
+            once: true,
+          },
+        })
+
+        gsap.from('.contact-terminal', {
+          y: 24,
+          opacity: 0,
+          duration: 0.7,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.contact-terminal',
+            start: 'top 86%',
+            once: true,
+          },
+        })
+      },
+      pageRef
+    )
+
+    return () => mm.revert()
+  }, [])
+
   // Close mobile menu when pressing Escape
   useEffect(() => {
     if (!menuOpen) return
@@ -275,28 +599,54 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [menuOpen])
 
-  // Updates --mx and --my CSS variables (-1 to 1) for gentle mouse parallax
-  const handlePointerMove = (event) => {
-    if (event.pointerType === 'touch') return
+  // Single global cursor light & Hero parallax source (zero React re-renders)
+  useEffect(() => {
+    const page = pageRef.current
+    if (!page) return
 
-    const hero = heroRef.current
-    if (!hero) return
+    const handleGlobalPointerMove = (event) => {
+      if (event.pointerType === 'touch') return
 
-    const rect = hero.getBoundingClientRect()
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2
-    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2
+      page.style.setProperty('--gx', `${event.clientX.toFixed(1)}px`)
+      page.style.setProperty('--gy', `${event.clientY.toFixed(1)}px`)
+      page.style.setProperty('--cursor-light-opacity', '1')
 
-    hero.style.setProperty('--mx', x.toFixed(3))
-    hero.style.setProperty('--my', y.toFixed(3))
-  }
+      const hero = heroRef.current
+      if (hero) {
+        const x = (event.clientX / window.innerWidth - 0.5) * 2
+        const y = (event.clientY / window.innerHeight - 0.5) * 2
+        hero.style.setProperty('--mx', x.toFixed(3))
+        hero.style.setProperty('--my', y.toFixed(3))
+      }
+    }
 
-  const handlePointerLeave = () => {
-    const hero = heroRef.current
-    if (!hero) return
+    const handleGlobalPointerLeave = () => {
+      page.style.setProperty('--cursor-light-opacity', '0')
+      const hero = heroRef.current
+      if (hero) {
+        hero.style.setProperty('--mx', '0')
+        hero.style.setProperty('--my', '0')
+      }
+    }
 
-    hero.style.setProperty('--mx', '0')
-    hero.style.setProperty('--my', '0')
-  }
+    window.addEventListener('pointermove', handleGlobalPointerMove, {
+      passive: true,
+    })
+    document.documentElement.addEventListener(
+      'mouseleave',
+      handleGlobalPointerLeave
+    )
+    window.addEventListener('blur', handleGlobalPointerLeave)
+
+    return () => {
+      window.removeEventListener('pointermove', handleGlobalPointerMove)
+      document.documentElement.removeEventListener(
+        'mouseleave',
+        handleGlobalPointerLeave
+      )
+      window.removeEventListener('blur', handleGlobalPointerLeave)
+    }
+  }, [])
 
   // Subtle restrained tilt for the About portrait frame
   const handlePhotoMove = (event) => {
@@ -319,6 +669,23 @@ function App() {
 
     frame.style.setProperty('--ax', '0')
     frame.style.setProperty('--ay', '0')
+  }
+
+  // Subtle mouse-responsive depth for Skills inspector card
+  const handleInspectorMove = (event) => {
+    if (event.pointerType === 'touch') return
+    const el = event.currentTarget
+    const rect = el.getBoundingClientRect()
+    const sx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
+    const sy = ((event.clientY - rect.top) / rect.height - 0.5) * 2
+    el.style.setProperty('--sx', sx.toFixed(3))
+    el.style.setProperty('--sy', sy.toFixed(3))
+  }
+
+  const handleInspectorLeave = (event) => {
+    const el = event.currentTarget
+    el.style.setProperty('--sx', '0')
+    el.style.setProperty('--sy', '0')
   }
 
   // Ensure anchor links scroll smoothly even if the hash is already active in the URL
@@ -453,7 +820,9 @@ function App() {
   }
 
   return (
-    <div className="page-shell">
+    <div ref={pageRef} className="page-shell">
+      <AmbientBackground />
+      <div className="global-cursor-light" aria-hidden="true" />
       {/* Top Navigation */}
       <header className="navbar">
         <div className="navbar-inner">
@@ -506,12 +875,7 @@ function App() {
 
       {/* Hero Section */}
       <main id="top">
-        <section
-          ref={heroRef}
-          className="hero"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
+        <section ref={heroRef} className="hero">
           {/* Subtle atmospheric background layers */}
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-glow hero-glow-mint" aria-hidden="true" />
@@ -609,6 +973,7 @@ function App() {
           ref={aboutRef}
           className={`about-section ${aboutVisible ? 'is-visible' : ''}`}
         >
+          <div className="section-depth-glow about-depth-glow" aria-hidden="true" />
           <div className="about-container">
             {/* Portrait Column */}
             <div className="about-visual">
@@ -671,6 +1036,7 @@ function App() {
           ref={skillsRef}
           className={`skills-section ${skillsVisible ? 'is-visible' : ''}`}
         >
+          <div className="section-depth-glow skills-depth-glow" aria-hidden="true" />
           <div className="skills-container">
             <div className="skills-header">
               <span className="section-label">02 / WHAT I&apos;M EXPLORING</span>
@@ -750,6 +1116,8 @@ function App() {
                 role="tabpanel"
                 className="skill-inspector"
                 aria-live="polite"
+                onPointerMove={handleInspectorMove}
+                onPointerLeave={handleInspectorLeave}
               >
                 <div className="inspector-top">
                   <span className="inspector-category">
@@ -786,6 +1154,7 @@ function App() {
           ref={projectsRef}
           className={`projects-section ${projectsVisible ? 'is-visible' : ''}`}
         >
+          <div className="section-depth-glow projects-depth-glow" aria-hidden="true" />
           <div className="projects-container">
             <div className="projects-header">
               <span className="section-label">03 // SELECTED WORK</span>
@@ -1053,6 +1422,7 @@ function App() {
           ref={contactRef}
           className={`contact-section ${contactVisible ? 'is-visible' : ''}`}
         >
+          <div className="section-depth-glow contact-depth-glow" aria-hidden="true" />
           <div className="contact-container">
             {/* Left: Personal Message & Signal */}
             <div className="contact-info">

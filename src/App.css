@@ -1,8 +1,103 @@
 .page-shell {
+  --gx: 50vw;
+  --gy: 50vh;
+  --cursor-light-opacity: 0;
   position: relative;
   min-height: 100svh;
   background-color: var(--bg-obsidian);
   color: var(--text-primary);
+}
+
+/* Single global cursor-following ambient light */
+.global-cursor-light {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    540px circle at var(--gx) var(--gy),
+    rgba(134, 239, 172, 0.08),
+    rgba(226, 232, 240, 0.03) 38%,
+    transparent 72%
+  );
+  opacity: var(--cursor-light-opacity);
+  transition: opacity 0.35s ease;
+}
+
+/* Shared section background depth layers */
+.section-depth-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(115px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-depth-glow {
+  width: 440px;
+  height: 440px;
+  top: 8%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    rgba(134, 239, 172, 0.08) 0%,
+    rgba(203, 213, 225, 0.04) 55%,
+    transparent 75%
+  );
+}
+
+.skills-depth-glow {
+  width: 480px;
+  height: 480px;
+  top: 12%;
+  right: -10%;
+  background: radial-gradient(
+    circle,
+    rgba(203, 213, 225, 0.065) 0%,
+    rgba(134, 239, 172, 0.055) 50%,
+    transparent 75%
+  );
+}
+
+.projects-depth-glow {
+  width: 520px;
+  height: 420px;
+  top: -6%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle,
+    rgba(134, 239, 172, 0.065) 0%,
+    rgba(226, 232, 240, 0.035) 50%,
+    transparent 75%
+  );
+}
+
+.contact-depth-glow {
+  width: 460px;
+  height: 460px;
+  bottom: -8%;
+  right: -6%;
+  background: radial-gradient(
+    circle,
+    rgba(134, 239, 172, 0.075) 0%,
+    rgba(203, 213, 225, 0.035) 52%,
+    transparent 75%
+  );
+}
+
+.about-container,
+.skills-container,
+.projects-container,
+.contact-container {
+  position: relative;
+  z-index: 2;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 2;
 }
 
 /* =========================================
@@ -500,7 +595,9 @@
   height: 44px;
   top: 42px;
   right: 34px;
-  transform: translateZ(45px) rotate(18deg);
+  transform: translate3d(calc(var(--mx) * 10px), calc(var(--my) * 10px), 45px)
+    rotate(18deg);
+  transition: transform 0.3s ease-out;
   animation: shardDrift 6s ease-in-out infinite;
 }
 
@@ -510,7 +607,9 @@
   bottom: 54px;
   left: 38px;
   border-color: rgba(134, 239, 172, 0.35);
-  transform: translateZ(35px) rotate(-22deg);
+  transform: translate3d(calc(var(--mx) * -8px), calc(var(--my) * -8px), 35px)
+    rotate(-22deg);
+  transition: transform 0.3s ease-out;
   animation: shardDrift 7.5s ease-in-out infinite reverse;
 }
 
@@ -816,7 +915,7 @@
   position: relative;
   border-top: 1px solid var(--border-chrome);
   padding: clamp(5rem, 10vw, 7.5rem) 2rem;
-  background: var(--bg-obsidian);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -1055,7 +1154,7 @@
   position: relative;
   border-top: 1px solid var(--border-chrome);
   padding: clamp(5rem, 10vw, 7.5rem) 2rem;
-  background: var(--bg-obsidian);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -1235,6 +1334,8 @@
 
 /* Detail Inspector Panel */
 .skill-inspector {
+  --sx: 0;
+  --sy: 0;
   position: relative;
   padding: 2rem;
   border-radius: 22px;
@@ -1250,6 +1351,16 @@
   gap: 1rem;
   min-height: 260px;
   justify-content: space-between;
+  transform: perspective(900px) rotateY(calc(var(--sx) * 3deg))
+    rotateX(calc(var(--sy) * -3deg));
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.3s ease;
+  will-change: transform;
+}
+
+.skill-inspector:hover {
+  border-color: var(--border-chrome-hover);
 }
 
 .inspector-top {
@@ -1383,7 +1494,7 @@
   position: relative;
   border-top: 1px solid var(--border-chrome);
   padding: clamp(5rem, 10vw, 7.5rem) 2rem;
-  background: var(--bg-obsidian);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -2113,7 +2224,12 @@
     transform: translateY(0);
   }
 
-  .project-card::before {
+  .skill-inspector {
+    transform: none;
+  }
+
+  .project-card::before,
+  .global-cursor-light {
     display: none;
   }
 }
@@ -2149,13 +2265,11 @@ section[id] {
   position: relative;
   border-top: 1px solid var(--border-chrome);
   padding: clamp(5rem, 10vw, 7.5rem) 2rem;
-  background:
-    radial-gradient(
-      circle at 80% 35%,
-      rgba(134, 239, 172, 0.06) 0%,
-      transparent 52%
-    ),
-    var(--bg-obsidian);
+  background: radial-gradient(
+    circle at 80% 35%,
+    rgba(134, 239, 172, 0.05) 0%,
+    transparent 52%
+  );
   overflow: hidden;
 }
 
@@ -2581,7 +2695,7 @@ section[id] {
    ========================================= */
 .site-footer {
   border-top: 1px solid var(--border-chrome);
-  background: var(--bg-obsidian);
+  background: transparent;
   padding: 2rem;
 }
 
@@ -3119,7 +3233,8 @@ section[id] {
   .enigma-ring-inner,
   .enigma-bars span,
   .signal-ring,
-  .assistant-typing span {
+  .assistant-typing span,
+  .ambient-drift {
     animation: none;
   }
 
@@ -3147,5 +3262,181 @@ section[id] {
   .reveal-visual {
     opacity: 1;
     animation: none;
+  }
+}
+
+/* =========================================
+   Continuous Ambient 3D Geometric Background
+   ========================================= */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+.ambient-item {
+  position: absolute;
+  width: var(--size, 100px);
+  height: var(--size, 100px);
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.depth-far {
+  opacity: 0.52;
+  filter: blur(3px);
+}
+
+.depth-mid {
+  opacity: 0.78;
+  filter: blur(0.6px);
+}
+
+.depth-near {
+  opacity: 0.96;
+}
+
+.ambient-drift {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: ambientDrift var(--drift-duration, 18s) ease-in-out
+    var(--drift-delay, 0s) infinite;
+}
+
+/* 1. Sphere Rings */
+.ambient-ring {
+  border-radius: 50%;
+  border: 1.5px solid rgba(226, 232, 240, 0.36);
+  border-top: 2px solid rgba(255, 255, 255, 0.72);
+  border-right-color: rgba(226, 232, 240, 0.44);
+  border-left-color: rgba(203, 213, 225, 0.2);
+  box-shadow:
+    inset 0 0 22px rgba(248, 250, 252, 0.1),
+    0 0 26px rgba(226, 232, 240, 0.14);
+  transform: rotateX(var(--tilt-x, 62deg)) rotateY(var(--tilt-y, -18deg));
+  animation: ambientRingFloat var(--drift-duration, 18s) ease-in-out
+    var(--drift-delay, 0s) infinite;
+}
+
+.ambient-ring.has-mint {
+  border-top-color: rgba(167, 243, 208, 0.7);
+  border-right-color: rgba(248, 250, 252, 0.52);
+  box-shadow:
+    inset 0 0 22px rgba(134, 239, 172, 0.1),
+    0 0 28px rgba(134, 239, 172, 0.14);
+}
+
+/* 2. Floating Glass Bubbles */
+.ambient-bubble {
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 28% 24%,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(226, 232, 240, 0.18) 26%,
+      rgba(148, 163, 184, 0.08) 58%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+  border: 1px solid rgba(248, 250, 252, 0.32);
+  box-shadow:
+    inset -8px -10px 20px rgba(0, 0, 0, 0.5),
+    inset 4px 4px 14px rgba(255, 255, 255, 0.32),
+    0 14px 32px rgba(0, 0, 0, 0.42),
+    0 0 22px rgba(226, 232, 240, 0.08);
+}
+
+.ambient-bubble.has-mint {
+  border-color: rgba(167, 243, 208, 0.38);
+  box-shadow:
+    inset -8px -10px 20px rgba(0, 0, 0, 0.5),
+    inset 4px 4px 14px rgba(167, 243, 208, 0.26),
+    0 14px 32px rgba(0, 0, 0, 0.42),
+    0 0 26px rgba(134, 239, 172, 0.12);
+}
+
+/* 3. Soft-Edged Geometric Squares */
+.ambient-square {
+  border-radius: 22%;
+  background: linear-gradient(
+    140deg,
+    rgba(248, 250, 252, 0.18) 0%,
+    rgba(203, 213, 225, 0.08) 48%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  border: 1px solid rgba(226, 232, 240, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 0 24px rgba(226, 232, 240, 0.08);
+  transform: rotate(var(--base-rot, 16deg));
+  animation: ambientSquareDrift var(--drift-duration, 20s) ease-in-out
+    var(--drift-delay, 0s) infinite;
+}
+
+.ambient-square.has-mint {
+  border-color: rgba(167, 243, 208, 0.34);
+  background: linear-gradient(
+    140deg,
+    rgba(167, 243, 208, 0.15) 0%,
+    rgba(226, 232, 240, 0.06) 55%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.32),
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 0 26px rgba(134, 239, 172, 0.1);
+}
+
+@keyframes ambientDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(16px, -24px, 0);
+  }
+  66% {
+    transform: translate3d(-14px, 16px, 0);
+  }
+}
+
+@keyframes ambientRingFloat {
+  0%,
+  100% {
+    transform: rotateX(var(--tilt-x, 62deg)) rotateY(var(--tilt-y, -18deg))
+      rotateZ(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotateX(var(--tilt-x, 62deg)) rotateY(var(--tilt-y, -18deg))
+      rotateZ(180deg) translate3d(10px, -18px, 0);
+  }
+}
+
+@keyframes ambientSquareDrift {
+  0%,
+  100% {
+    transform: rotate(var(--base-rot, 16deg)) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(calc(var(--base-rot, 16deg) + 22deg))
+      translate3d(-16px, -22px, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .depth-far {
+    display: none;
+  }
+
+  .depth-mid {
+    opacity: 0.48;
+  }
+
+  .depth-near {
+    opacity: 0.62;
   }
 }

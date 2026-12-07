@@ -104,18 +104,33 @@ export default async function handler(req, res) {
     }
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY
-  if (!resendApiKey) {
+  const resendApiKey = (process.env.RESEND_API_KEY || '').trim()
+  const toEmail = (process.env.CONTACT_TO_EMAIL || '').trim()
+  const fromEmail = (process.env.CONTACT_FROM_EMAIL || '').trim()
+
+  if (!resendApiKey || !toEmail || !fromEmail) {
     return res.status(503).json({
       error:
         'Email delivery is not configured on the server yet. Please connect via LinkedIn or GitHub.',
     })
   }
 
-  const toEmail = process.env.CONTACT_TO_EMAIL || 'aareaawork@gmail.com'
-  const fromEmail =
-    process.env.CONTACT_FROM_EMAIL ||
-    'Portfolio Contact <onboarding@resend.dev>'
+  const fromAddressMatch = fromEmail.match(/<([^>]+)>/)
+  const fromAddress = (fromAddressMatch ? fromAddressMatch[1] : fromEmail)
+    .trim()
+    .toLowerCase()
+
+  if (
+    !EMAIL_REGEX.test(toEmail) ||
+    toEmail.toLowerCase() === fromEmail.toLowerCase() ||
+    toEmail.toLowerCase() === fromAddress
+  ) {
+    console.error('Invalid contact recipient configuration')
+    return res.status(503).json({
+      error:
+        'Email delivery is temporarily unavailable due to server configuration. Please connect via LinkedIn or GitHub.',
+    })
+  }
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -185,6 +200,10 @@ export default async function handler(req, res) {
     const result = await response.json().catch(() => ({}))
     if (!result?.id) {
       console.error('Resend API returned ok without email id')
+      return res.status(502).json({
+        error:
+          'Unable to confirm email delivery right now. Please try again shortly.',
+      })
     }
 
     return res.status(200).json({ ok: true })
