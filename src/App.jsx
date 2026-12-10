@@ -44,6 +44,47 @@ const SOCIAL_CHANNELS = [
 
 const PROJECTS_DATA = [
   {
+    id: 'adaptive-llm-router-lab',
+    featured: true,
+    visual: 'screenshot',
+    image: '/projects/adaptive-llm-router-lab.png',
+    imageAlt:
+      'Adaptive LLM Router Lab live router playground showing rule-based V2 query routing between GPT-OSS 20B and 120B',
+    title: 'Adaptive LLM Router Lab',
+    category: 'AI Systems / LLM Routing',
+    status: 'Featured · Live',
+    description:
+      'An explainable, rule-based adaptive LLM routing system that automatically selects between smaller and larger language models based on incoming query complexity, exploring the trade-offs between response quality and inference latency.',
+    techStack: ['Python', 'Streamlit', 'Groq API', 'JSON', 'Git', 'GitHub'],
+    contribution: 'Personal project',
+    liveUrl:
+      'https://adaptive-llm-router-lab-cbg2jebwgmojb4ea6vewua.streamlit.app/',
+    githubUrl: 'https://github.com/aareaawork/Adaptive-llm-router-lab',
+    highlights: [
+      'Adaptive model selection using Router V2 between GPT-OSS 20B and GPT-OSS 120B',
+      'Rule-based query complexity analysis with transparent routing reasons',
+      'Router V1 vs. V2 comparison alongside manual Small and Big baselines',
+      'Live inference latency measurement and LLM-as-judge benchmark evaluation',
+    ],
+    details: [
+      {
+        label: 'Routing approach',
+        value:
+          'Explainable, rule-based complexity scoring (Router V2) rather than a trained machine-learning classifier.',
+      },
+      {
+        label: 'Models & inference',
+        value:
+          'Routes queries between GPT-OSS 20B (Small) and GPT-OSS 120B (Big) via the Groq API with live latency tracking.',
+      },
+      {
+        label: 'Evaluation',
+        value:
+          'Compares Router V1, Router V2, and manual Small/Big baselines using benchmarking and LLM-as-judge scoring to study quality-vs-latency trade-offs.',
+      },
+    ],
+  },
+  {
     id: 'rag',
     visual: 'rag',
     title: 'RAG Project',
@@ -538,18 +579,114 @@ function App() {
           },
         })
 
-        gsap.from('.project-card', {
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.12,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: '.projects-grid',
-            start: 'top 84%',
-            once: true,
-          },
+        // Individual scroll-triggered reveal for each project card
+        const projectCards = gsap.utils.toArray('.project-card')
+        projectCards.forEach((card, idx) => {
+          const isFeatured = card.classList.contains('is-featured')
+          const staggerOffset = isFeatured ? 0 : ((idx - 1) % 3) * 0.08
+
+          gsap.from(card, {
+            y: 24,
+            opacity: 0,
+            duration: 0.65,
+            delay: staggerOffset,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 86%',
+              once: true,
+            },
+          })
+
+          // Staggered inner content reveal for the featured project card
+          if (isFeatured) {
+            const featuredTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 82%',
+                once: true,
+              },
+            })
+
+            featuredTl
+              .from(card.querySelector('.visual-screenshot'), {
+                y: 16,
+                opacity: 0,
+                duration: 0.55,
+                ease: 'power3.out',
+                clearProps: 'transform,opacity',
+              })
+              .from(
+                card.querySelector('.project-meta'),
+                {
+                  y: 10,
+                  opacity: 0,
+                  duration: 0.4,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.38'
+              )
+              .from(
+                card.querySelector('.project-title'),
+                {
+                  y: 10,
+                  opacity: 0,
+                  duration: 0.42,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.3'
+              )
+              .from(
+                card.querySelectorAll('.project-desc, .project-contribution'),
+                {
+                  y: 10,
+                  opacity: 0,
+                  duration: 0.42,
+                  stagger: 0.06,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.28'
+              )
+              .from(
+                card.querySelectorAll('.project-highlights li'),
+                {
+                  y: 8,
+                  opacity: 0,
+                  duration: 0.36,
+                  stagger: 0.05,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.25'
+              )
+              .from(
+                card.querySelectorAll('.project-tag'),
+                {
+                  y: 8,
+                  opacity: 0,
+                  duration: 0.32,
+                  stagger: 0.04,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.22'
+              )
+              .from(
+                card.querySelector('.project-footer'),
+                {
+                  y: 10,
+                  opacity: 0,
+                  duration: 0.4,
+                  ease: 'power2.out',
+                  clearProps: 'transform,opacity',
+                },
+                '-=0.2'
+              )
+          }
         })
 
         gsap.from('.contact-info > *', {
@@ -1176,16 +1313,24 @@ function App() {
                 return (
                 <article
                   key={project.id}
-                  className={`project-card ${isExpanded ? 'is-expanded' : ''}`}
+                  className={`project-card ${project.featured ? 'is-featured' : ''} ${isExpanded ? 'is-expanded' : ''}`}
                   style={{ '--card-delay': `${index * 0.12}s` }}
                   onPointerMove={handleCardMove}
                   onPointerLeave={handleCardLeave}
                 >
-                  {/* Unique Animated Visual Identity */}
+                  {/* Visual Header: Genuine Screenshot or Animated Motif */}
                   <div
                     className={`project-visual visual-${project.visual}`}
-                    aria-hidden="true"
+                    aria-hidden={project.image ? undefined : true}
                   >
+                    {project.image && (
+                      <img
+                        src={project.image}
+                        alt={project.imageAlt}
+                        className="project-screenshot"
+                        loading="lazy"
+                      />
+                    )}
                     {project.visual === 'rag' && (
                       <div className="motif-rag">
                         <svg
@@ -1339,6 +1484,17 @@ function App() {
                       {project.contribution}
                     </p>
 
+                    {project.highlights && (
+                      <ul
+                        className="project-highlights"
+                        aria-label={`${project.title} key capabilities`}
+                      >
+                        {project.highlights.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+
                     {project.techStack.length > 0 ? (
                       <ul
                         className="project-tags"
@@ -1396,17 +1552,35 @@ function App() {
                         </span>
                       </button>
 
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-link"
-                      >
-                        <span>View on GitHub</span>
-                        <span className="btn-arrow" aria-hidden="true">
-                          ↗
-                        </span>
-                      </a>
+                      <div className="project-actions">
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="project-link is-live"
+                          >
+                            <span>Live Demo</span>
+                            <span className="btn-arrow" aria-hidden="true">
+                              ↗
+                            </span>
+                          </a>
+                        )}
+
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-link"
+                        >
+                          <span>
+                            {project.liveUrl ? 'GitHub' : 'View on GitHub'}
+                          </span>
+                          <span className="btn-arrow" aria-hidden="true">
+                            ↗
+                          </span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </article>

@@ -1559,19 +1559,12 @@ main,
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  opacity: 0;
-  transform: translateY(26px);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--card-delay, 0s),
     transform 0.28s ease-out,
     border-color 0.3s ease,
     box-shadow 0.3s ease;
   will-change: transform;
-}
-
-.projects-section.is-visible .project-card {
-  opacity: 1;
-  transform: translateY(0) rotateX(var(--rx)) rotateY(var(--ry));
 }
 
 /* Subtle cursor-tracked spotlight sheen */
@@ -1599,6 +1592,85 @@ main,
   box-shadow:
     0 24px 54px rgba(0, 0, 0, 0.65),
     0 0 28px rgba(134, 239, 172, 0.08);
+}
+
+/* Featured Project Card (2-column split on desktop) */
+.project-card.is-featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: stretch;
+}
+
+.project-card.is-featured .visual-screenshot {
+  height: 100%;
+  min-height: 290px;
+  padding: 1.35rem;
+  border-bottom: none;
+  border-right: 1px solid var(--border-chrome);
+}
+
+.project-screenshot {
+  width: 100%;
+  height: auto;
+  max-height: 310px;
+  object-fit: cover;
+  object-position: top left;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-card.is-featured:hover .project-screenshot {
+  transform: scale(1.02);
+}
+
+.project-highlights {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.project-highlights li {
+  position: relative;
+  padding-left: 1rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.project-highlights li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.52rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px rgba(134, 239, 172, 0.55);
+}
+
+.project-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.project-link.is-live {
+  border-color: rgba(134, 239, 172, 0.45);
+  background: rgba(134, 239, 172, 0.12);
+  color: var(--mint);
+}
+
+.project-link.is-live:hover {
+  border-color: var(--mint);
+  background: rgba(134, 239, 172, 0.2);
 }
 
 /* Visual Motif Header */
@@ -2237,6 +2309,16 @@ main,
 @media (max-width: 1024px) {
   .projects-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-card.is-featured {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card.is-featured .visual-screenshot {
+    min-height: 220px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-chrome);
   }
 }
 
